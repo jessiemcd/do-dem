@@ -48,8 +48,8 @@ def make_ghost_region(key, file, show=False, gorbit=0, gregion={},
     
     
     orbit=0
-    for id in id_dirs:
-        sunpos = glob.glob(id+'/event_cl/*sunpos*.evt')
+    for id_ in id_dirs:
+        sunpos = glob.glob(id_+'/event_cl/*sunpos*.evt')
         count=1
 
         fig = plt.figure(figsize=(20,8), tight_layout = {'pad': 1})
@@ -140,10 +140,10 @@ def make_ghost_region(key, file, show=False, gorbit=0, gregion={},
                 if go_ahead:
                     time = [time0, time1]
                     nustar_path = working_dir
-                    gtifile=id+'event_cl/nu'+obsid+'A06_gti.fits'
+                    gtifile=id_+'event_cl/nu'+obsid+'A06_gti.fits'
                     
                     res = nu.load_nustar(time, eng_tr, nustar_path, fpm, 
-                                   make_nustar=True, gtifile=gtifile, datapath=id, regfile=newfile+'.reg', 
+                                   make_nustar=True, gtifile=gtifile, datapath=id_, regfile=newfile+'.reg', 
                                     edit_regfile=False, compare_fpm=False, combine_fpm=False, actual_total_counts=True, centroid_region=False,
                                        use_fit_regfile=False, clobber=False, default_err=0.2, pile_up_corr=True, special_pha='',
                                        adjacent_grades=True, nuradius=150, path_to_dodem=path_to_dodem, shush=False,

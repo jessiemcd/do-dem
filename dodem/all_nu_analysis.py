@@ -3,7 +3,7 @@ from astropy import units as u
 import pickle
 import pathlib
 
-path_to_dodem = '/Users/jmdunca2/do-dem/'
+path_to_dodem = '/Users/jmdunca2/dems/'
 from sys import path as sys_path
 sys_path.append(path_to_dodem+'/dodem/')
 
@@ -70,11 +70,6 @@ def try_get_goes(datapath, satellite=13):
     """
 
     #GOES16 data seems to start in february 2017 
-    
-    #Path to top-level do-dem directory - edit for your system.
-    path_to_dodem = '/Users/jmdunca2/do-dem/'
-    from sys import path as sys_path
-    sys_path.append(path_to_dodem+'/dodem/')
 
     import nustar_utilities as nuutil
     import lightcurves as lc
@@ -151,12 +146,6 @@ def get_durations(datapaths, fpm='B', filepaths=False, hkpaths=[]):
         must be added to host the NuSTAR data directories. They must be corresponding
         lists of the same length.
     """
-
-
-    #Path to top-level do-dem directory - edit for your system.
-    path_to_dodem = '/Users/jmdunca2/do-dem/'
-    from sys import path as sys_path
-    sys_path.append(path_to_dodem+'/dodem/')
     
     import nustar_utilities as nuutil
 
@@ -208,11 +197,6 @@ def get_durations(datapaths, fpm='B', filepaths=False, hkpaths=[]):
 
 
 def print_times(files):
-
-    #Path to top-level do-dem directory - edit for your system.
-    path_to_dodem = '/Users/jmdunca2/do-dem/'
-    from sys import path as sys_path
-    sys_path.append(path_to_dodem+'/dodem/')
     
     import nustar_utilities as nuutil
     
@@ -243,8 +227,8 @@ def get_exposures(target_dict, dogoes=False):
     all_all_goes=[]
     for key in keys:
         ARdict = target_dict[key]
-        durations, total, lvttotal = get_durations(ARdict['datapaths'])
         print(key)
+        durations, total, lvttotal = get_durations(ARdict['datapaths'])
         print('Duration: ', np.round(total, 2), '| Effective Exposure: ', np.round(lvttotal,2), '| Livetime %: ', np.round((lvttotal/total),2))
     
         target_dict[key]['orbit durations'] = durations
@@ -279,7 +263,7 @@ def get_exposures(target_dict, dogoes=False):
 
 def single_gauss_prep(key, file, plot=True, guess=[], make_scripts=True,
                      plotregion=[], plotgaussregions=False,
-                     write_gauss_regions=False, parent_dir='/Users/jmdunca2/do-dem/'):
+                     write_gauss_regions=False, parent_dir=path_to_dodem):
 
 
     with open(file, 'rb') as f:
@@ -323,7 +307,7 @@ def single_gauss_prep(key, file, plot=True, guess=[], make_scripts=True,
 
 def double_gauss_prep(key, file, plot=True, guess=[], guess2=[], sep_axis='SN', make_scripts=True,
                       plotregion=[], write_input_regions=False,
-                      plotgaussregions=False, write_regions=False, parent_dir='/Users/jmdunca2/do-dem/'):
+                      plotgaussregions=False, write_regions=False, parent_dir=path_to_dodem):
 
 
     with open(file, 'rb') as f:
@@ -385,9 +369,9 @@ def double_gauss_prep(key, file, plot=True, guess=[], guess2=[], sep_axis='SN', 
 
 def manual_prep(key, file, plot=True, make_scripts=True,
                       inputregion=[], write_input_regions=True,
-                      plotgaussregions=False, parent_dir='/Users/jmdunca2/do-dem/',
-                       path_to_dodem='/Users/jmdunca2/do-dem/',
-                        targets_file='/Users/jmdunca2/do-dem/reference_files/all_targets_postghost_postshut.pickle'):
+                      plotgaussregions=False, parent_dir=path_to_dodem,
+                       path_to_dodem=path_to_dodem,
+                        targets_file=path_to_dodem+'/reference_files/all_targets_postghost_postshut.pickle'):
 
     """
     key - key for all target dictionary (where to get information about the nustar data, region, etc)
@@ -529,7 +513,7 @@ def sample_aia(ARDict, jsoc_email='jessie.m.duncan@nasa.gov'):
     from sunpy.net import Fido
     from sunpy.net import attrs as a
     
-    from aiapy.calibrate.util import get_correction_table, get_pointing_table
+    from aiapy.calibrate.utils import get_correction_table, get_pointing_table
     from aiapy.calibrate import register, update_pointing, degradation, estimate_error
     
     aagt = ARDict['per_region_all_time_intervals']
@@ -589,7 +573,8 @@ def do_key_dem(key, file,
               aia_region_dict={}, input_time_intervals=[],
               pick_region=False, regionind=0,
               save_inputs_file=False,
-              use_prior_prep=False):
+              use_prior_prep=False,
+              path_to_dodem=path_to_dodem):
 
     """
     Keywords:
@@ -654,8 +639,6 @@ def do_key_dem(key, file,
         aia_tr = aia_tresp['tr'] #AIA temperature response function is in units of [DN cm^5 s^-1 pix^-1]
 
 
-    #Path to top-level do-dem directory - edit for your system.
-    path_to_dodem = '/Users/jmdunca2/do-dem/'
     test_path = path_to_dodem+'other_idl/'
     if not pathlib.Path(test_path).is_dir():
         print('WARNING!!!! PATH TO OUTER XRT DATA DIR BROKEN. NO XRT DEMS WILL OCCUR.')
@@ -1894,7 +1877,7 @@ def make_orbit_plots(working_dir, key, minT=5.6, maxT=7.2, show=False):
 
 
 def post_tis_info_dump(key, file, 
-                       flarepath='/Users/jmdunca2/do-dem/reference_files/'):
+                       flarepath=path_to_dodem+'/reference_files/'):
 
 
     """
@@ -2772,10 +2755,6 @@ def plot_temp_consistency(key='', file='', time_weighted=True, seconds_per=5, sh
 
     lw=2.5
     tickfont=12
-
-    path_to_dodem = '/Users/jmdunca2/do-dem/'
-
-
 
     flare_res = get_saved_flares(add_stdv_flares=True, add_manual_flares=True)
     early_starts = flare_res[0]

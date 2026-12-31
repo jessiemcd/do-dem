@@ -2,7 +2,7 @@
 from sys import path as sys_path
 
 # Change to your local copy's location...
-sys_path.append('/Users/jmdunca2/demreg/python/')
+sys_path.append('/Users/jmdunca2/analysis_software/demreg/python/')
 from dn2dem_pos import dn2dem_pos
 import dn2dem_pos
 
@@ -36,7 +36,7 @@ exposure_dict={'Be_thin': [],
 
 #edit to point to the correct paths for your system.
 sunpy_dir='/Users/jmdunca2/sunpy/'
-errortab='/Users/jmdunca2/ssw/sdo/aia/response/aia_V3_error_table.txt'
+errortab='/Users/jmdunca2/dems/aia_V3_error_table.txt'
 
 def dodem(time, bl, tr, 
           minT=5.8, maxT=7.5, dT=0.05, 
@@ -985,8 +985,22 @@ def dodem(time, bl, tr,
 #     print('-Chisq')
 #     print('-Simulated counts in each channel, based on DEM results + response')
     
-    #DO DEM
-    print('DN INs: ', dn_in)
+    # #DO DEM
+    # print('DN INs: ', dn_in)
+    # print('edn_ins: ', edn_in)
+    # print(np.any(~np.isfinite(trmatrix)))
+    # #print(trmatrix)
+    # print('temps, ', temps)
+    # print('temps70, ', temps70)
+    # print('dem norm', dem_norm0)
+
+    if dem_norm0 == None:
+        #A numpy update led to an all-nan constraint matrix when setting dem_norm0=None. This is 
+        #fixed in modern demreg (commit 423261d (fixed numpy2 issue in dn2dem_pos) ), but I am not using
+        #modern demreg because I've done a lot of added documentation and such in my current version and am
+        #too lazy to work on updating while preserving that. This fixes it. 
+        dem_norm0 = np.ones(len(temps70) - 1, dtype=np.float64)
+    
     demres=dn2dem_pos.dn2dem_pos(np.array(dn_in), np.array(edn_in), trmatrix, temps, temps70, 
                                  gloci=gloci, emd_int=emd_int, emd_ret=emd_ret, 
                                  reg_tweak=reg_tweak, max_iter=max_iter, rgt_fact=rgt_fact, 
@@ -1208,11 +1222,11 @@ def dodem(time, bl, tr,
 
             dn_test=np.zeros(len(dn_in))
             for i in range(0, len(dn_in)):
-                dn_test[i] = np.trapz(np.array(lowers)*trmatrix_interp[:,i])
+                dn_test[i] = np.trapezoid(np.array(lowers)*trmatrix_interp[:,i])
                 
             dn_testu=np.zeros(len(dn_in))    
             for i in range(0, len(dn_in)):
-                dn_testu[i] = np.trapz(np.array(uppers)*trmatrix_interp[:,i])
+                dn_testu[i] = np.trapezoid(np.array(uppers)*trmatrix_interp[:,i])
 
             plot_dn_rats=False
             if plot_dn_rats:

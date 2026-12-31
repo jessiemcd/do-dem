@@ -186,7 +186,11 @@ def make_nustar_products(time, fpm, gtifile, datapath, regfile, nustar_path,
         #print(path_to_dodem+'run_nuscreen.sh')
         #print(nustar_path+timestring+'/run_nuscreen.sh')
         #os.rename(path_to_dodem+'/run_nuscreen.sh', nustar_path+timestring+'/run_nuscreen.sh')
-        status = subprocess.call('cp '+path_to_dodem+'run_nuscreen.sh '+nustar_path+timestring+'/run_nuscreen.sh', shell=True) 
+        os.environ["HEADASNOQUERY"] = "1"
+        os.environ["HEADASPROMPT"] = "/dev/null"
+        env = {k: v for k, v in os.environ.items() if k not in ('CLICOLOR_FORCE', 'FORCE_COLOR')}
+        status = subprocess.call('cp '+path_to_dodem+'run_nuscreen.sh '+nustar_path+timestring+'/run_nuscreen.sh', shell=True,
+                                env=env) 
 
         
         #Edit shell script to run nuscreen (component of NuSTAR pipeline). This makes grade 0, 0-4 and 21-24 .evt files.
@@ -195,7 +199,7 @@ def make_nustar_products(time, fpm, gtifile, datapath, regfile, nustar_path,
         f = open(nustar_path+timestring+'/'+fpm+"nuscreen_output.txt", "w")
         #screenprocess = subprocess.call(path_to_dodem+'run_nuscreen.sh', stdout=f)
         screenprocess = subprocess.run(nustar_path+timestring+'/run_nuscreen.sh', stdout=f, shell=True,
-                                      cwd=nustar_path+timestring+'/')
+                                      cwd=nustar_path+timestring+'/', env=env)
 
         #print('postnuscreen')
         
@@ -309,7 +313,11 @@ def make_nustar_products(time, fpm, gtifile, datapath, regfile, nustar_path,
 
     #print('prenuproducts')
     #os.popen('cp '+path_to_dodem+'/run_nuproducts.sh '+nustar_path+timestring+'/run_nuproducts.sh')
-    status = subprocess.call('cp '+path_to_dodem+'/run_nuproducts.sh '+nustar_path+timestring+'/run_nuproducts.sh', shell=True) 
+    os.environ["HEADASNOQUERY"] = "1"
+    os.environ["HEADASPROMPT"] = "/dev/null"
+    env = {k: v for k, v in os.environ.items() if k not in ('CLICOLOR_FORCE', 'FORCE_COLOR')}
+    status = subprocess.call('cp '+path_to_dodem+'/run_nuproducts.sh '+nustar_path+timestring+'/run_nuproducts.sh', shell=True,
+                            env=env) 
     
     #Edit shell script to run nuproducts (component of NuSTAR pipeline)
     edit_nuproducts(nustar_path+timestring+'/', nustar_path, timestring, fpm, newregfile, datapath, 
@@ -317,7 +325,7 @@ def make_nustar_products(time, fpm, gtifile, datapath, regfile, nustar_path,
                    adjacent_grades=adj_value)
     f = open(nustar_path+timestring+'/'+fpm+"nuproducts_output.txt", "w")
     productprocess = subprocess.run(nustar_path+timestring+'/run_nuproducts.sh', stdout=f, shell=True,
-                                      cwd=nustar_path+timestring+'/')
+                                      cwd=nustar_path+timestring+'/', env=env)
     #print('postnuproducts')
     #======================================================
 
@@ -675,7 +683,7 @@ def load_nustar(time, eng_tr, nustar_path, fpm, make_nustar=False, gtifile='', d
                 print('Now we will make some spectral data products.')
             mn = make_nustar_products(time, fpm, gtifile, datapath, regfile, nustar_path, edit_regfile=edit_regfile, 
                                       centroid_region=centroid_region, clobber=True, pile_up_corr=pile_up_corr, 
-                                      adjacent_grades=adjacent_grades, nuradius=nuradius,
+                                      adjacent_grades=adjacent_grades, nuradius=nuradius, path_to_dodem=path_to_dodem,
                                      twogauss=twogauss, onegauss=onegauss, direction=direction, guess=guess, guess2=guess2,
                                      energy_percents=energy_percents)
             if compare_fpm:
@@ -687,7 +695,7 @@ def load_nustar(time, eng_tr, nustar_path, fpm, make_nustar=False, gtifile='', d
                           ' also to see which has more emission in its optimal region.')
                 mn2 = make_nustar_products(time, fpm2, gtifile, datapath, regfile, nustar_path, edit_regfile=edit_regfile, 
                                       centroid_region=centroid_region, clobber=True, pile_up_corr=pile_up_corr, 
-                                           adjacent_grades=adjacent_grades, nuradius=nuradius,
+                                           adjacent_grades=adjacent_grades, nuradius=nuradius, path_to_dodem=path_to_dodem,
                                          twogauss=twogauss, onegauss=onegauss, direction=direction, guess=guess, guess2=guess2,
                                           energy_percents=energy_percents)
                 print('FPM', fpm, ' region has ', mn, '% of emission. FPM', fpm2, ' region has ', mn2, '% of emission.' )
@@ -1150,7 +1158,7 @@ def convert_wrapper(infile, clobber=False):
     if clobber==False:
         # If we already have one of the sunpos files, don't re-do that one too.
         if isfile(outfile):
-            #print(outfile, 'exists! Not re-making it.')
+            print(outfile, 'exists! Not re-making it.')
             return
 
     hdulist = fits.open(infile)

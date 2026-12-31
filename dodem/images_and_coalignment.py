@@ -18,7 +18,9 @@ from astropy.io import fits
 import matplotlib.colors as colors
 from astropy.coordinates import SkyCoord, SkyOffsetFrame
 from regions import CircleSkyRegion
-from sunpy.coordinates import Helioprojective
+#With an older version of sunpy, we needed Helioprojective.assume_spherical_screen; now we import SphericalScreen directly. 
+#from sunpy.coordinates import Helioprojective
+from sunpy.coordinates import SphericalScreen
 
 import copy
 import pickle
@@ -639,7 +641,7 @@ def nuevtplot(evtA=[], evtB=[], datapath='./',
     OR, do the same for any specific evt files by selecting (evtA, evtB).
 
     OR, by setting AIA94 = True, do either of those things but as contours 
-        overplotted on (you guessed it) an AIA 94 \AA image from the midpoint 
+        overplotted on (you guessed it) an AIA 94 \\AA image from the midpoint 
         of the observed time. 
 
     Set overlimb=True to handle the case where the NuSTAR data extends off the solar limb.
@@ -746,7 +748,9 @@ def nuevtplot(evtA=[], evtB=[], datapath='./',
                     scale=u.Quantity(nu_smap.scale)
                     )
 
-                with Helioprojective.assume_spherical_screen(nu_smap.observer_coordinate):
+                #Older sunpy version
+                #with Helioprojective.assume_spherical_screen(nu_smap.observer_coordinate):
+                with SphericalScreen(nu_smap.observer_coordinate):
                     nu_reproject = nu_smap.reproject_to(out_header)
 
             else:
@@ -776,8 +780,10 @@ def nuevtplot(evtA=[], evtB=[], datapath='./',
 
                 if overlimb:
                     mm.plot(axes=ax, zorder=0)
-                    
-                    with Helioprojective.assume_spherical_screen(shifted_nu_smap.observer_coordinate):
+
+                    #Older sunpy version
+                    #with Helioprojective.assume_spherical_screen(shifted_nu_smap.observer_coordinate):
+                    with SphericalScreen(shifted_nu_smap.observer_coordinate):
                         nu_reproject_shift = shifted_nu_smap.reproject_to(out_header)                    
                     levels = np.array([1, 5, 10, 30, 50, 70, 90, 95])*u.percent 
                     nu_reproject_shift.draw_contours(levels, axes=ax, alpha=1, zorder=1)

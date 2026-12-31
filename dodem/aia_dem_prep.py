@@ -1,5 +1,5 @@
 from aiapy.calibrate import degradation
-from aiapy.calibrate.util import get_correction_table, get_pointing_table
+from aiapy.calibrate.utils import get_correction_table, get_pointing_table, get_error_table
 from aiapy.calibrate import register, update_pointing, degradation, estimate_error
 
 import numpy as np
@@ -54,15 +54,15 @@ Preparing AIA Data for DEM: IDL/other helpers
 """
 
 #AIA Error table - set path to location in your system.
-errortab='/Users/jmdunca2/ssw/sdo/aia/response/aia_V3_error_table.txt'
+errortab='/Users/jmdunca2/dems/aia_V3_error_table.txt'
 jsoc_email='jessie.m.duncan@nasa.gov'
 
 
 def load_aia(time, bl, tr, plot=True, aia_exclude=[], aia_path='./', method='Middle',
             input_region=[], input_aia_region_dict=[], real_aia_err=False, aia_clobber=False, fetch_cutout=False,
              path_to_dodem='./',
-            sunpy_dir='/Users/jessieduncan/sunpy/', 
-             errortab='/Users/jessieduncan/ssw/sdo/aia/response/aia_V3_error_table.txt'):
+            sunpy_dir='/Users/jmdunca2/sunpy/', 
+             errortab='/Users/jmdunca2/dems/aia_V3_error_table.txt'):
     """
     -Looks for prepped (level 1.5) AIA files, calls aia_for_DEM to make them if not there. 
     -Extracts mean data values in region of choice.
@@ -174,7 +174,8 @@ def load_aia(time, bl, tr, plot=True, aia_exclude=[], aia_path='./', method='Mid
             degs=np.empty(nc)
             for i in np.arange(nc):
                 #degradation is from aiapy.calibrate
-                degs[i]=degradation(channels[i],time[0])#,calibration_version=10)
+                #print(degradation(channels[i],time[0]))
+                degs[i]=degradation(channels[i],time[0])[0]#,calibration_version=10)
 
             data = {'Degradation': degs, 'Time': time[0]}
 
@@ -232,7 +233,8 @@ def load_aia(time, bl, tr, plot=True, aia_exclude=[], aia_path='./', method='Mid
             degs=np.empty(nc)
             for i in np.arange(nc):
                 #degradation is from aiapy.calibrate
-                degs[i]=degradation(channels[i],time[0])#,calibration_version=10)
+                #print(degradation(channels[i],time[0]))
+                degs[i]=degradation(channels[i],time[0])[0]#,calibration_version=10)
 
             data = {'Degradation': degs, 'Time': time[0]}
 
@@ -493,7 +495,7 @@ def cutout_prep(time, bl, tr, wav=94, aia_path='./',
     m=sunpy.map.Map(files[0])
     
     
-    ptab = get_pointing_table(m.date - 12 * u.h, m.date + 12 * u.h)
+    ptab = get_pointing_table("JSOC", time_range=(m.date - 12 * u.h, m.date + 12 * u.h))
     amap = update_pointing(m, pointing_table=ptab)
     
 
@@ -532,18 +534,21 @@ def cutout_prep(time, bl, tr, wav=94, aia_path='./',
         cutout,
     )
     
-    
+    print(query)
     files_c = Fido.fetch(query, path=sunpy_dir)
     files_c.sort()
     
     aia_sequence = sunpy.map.Map(files_c, sequence=True)
     
-    from sunpy.coordinates import propagate_with_solar_surface, Helioprojective
+    from sunpy.coordinates import propagate_with_solar_surface #, Helioprojective
+    #With an older version of sunpy, we needed Helioprojective.assume_spherical_screen; now we import SphericalScreen directly. 
+    from sunpy.coordinates import SphericalScreen
     
     aia_sequence_aligned_list = []
     with propagate_with_solar_surface():
         for mm in aia_sequence:
-            with Helioprojective.assume_spherical_screen(mm.observer_coordinate):
+            #with Helioprojective.assume_spherical_screen(mm.observer_coordinate):
+            with SphericalScreen(mm.observer_coordinate):
                 wvn="{0:d}".format(1000+mm.meta['wavelnth'])
                 wvn=wvn[1:]
                 filename = aia_path+timestring+'/map_t'+mm.date.strftime('%y-%m-%d_%H-%M-%S')+'_prep_'+wvn+'.fits'
@@ -687,7 +692,7 @@ def aia_for_DEM(time, bl, tr, wav=[], plot=True, aia_path='./', method='Middle',
                     
                     #Only load the pointing table once
                     if checker == 0:
-                        ptab = get_pointing_table(amaps[0].date - 12 * u.h, amaps[0].date + 12 * u.h)
+                        ptab = get_pointing_table("JSOC", time_range=(amaps[0].date - 12 * u.h, amaps[0].date + 12 * u.h))
                         checker+=1
                         
                     # aiaprep the images, may take a while to run
@@ -714,7 +719,7 @@ def aia_for_DEM(time, bl, tr, wav=[], plot=True, aia_path='./', method='Middle',
             srt_id = sorted(range(len(wvn0)), key=wvn0.__getitem__)
             amaps = [amaps[i] for i in srt_id]
     
-            ptab = get_pointing_table(amaps[0].date - 12 * u.h, amaps[0].date + 12 * u.h)
+            ptab = get_pointing_table("JSOC", time_range=(amaps[0].date - 12 * u.h, amaps[0].date + 12 * u.h))
     
             # aiaprep the images, may take a while to run
             for m in amaps:
@@ -798,7 +803,7 @@ def prep_this_map(m, bl, tr, ptab, filename, save=True, plot=False):
 
 def map_to_dn_s_px(m, deg, bl=[], tr=[], input_region=[], input_aia_region_dict=[], plot=False, 
                   timestring='', aia_path='', real_aia_err=False, 
-                   errortab='/Users/jessieduncan/ssw/sdo/aia/response/aia_V3_error_table.txt'):
+                   errortab='/Users/jmdunca2/dems/aia_V3_error_table.txt'):
     """
     
     Inputs
@@ -900,8 +905,8 @@ def map_to_dn_s_px(m, deg, bl=[], tr=[], input_region=[], input_aia_region_dict=
         
         #cheat for quick if debugging non-aia
         #err=0.1*cor_data
-        
-        err = estimate_error(cor_data*(u.ct / u.pix), channel, error_table=errortab).value[0]
+        error_table = get_error_table(errortab)
+        err = estimate_error(cor_data*(u.DN / u.pix), channel, error_table=error_table).value[0]
         
         #print('Degredation-corrected AIA DN/px: ', cor_data)
         #print('Per second: ', cor_data/dur)

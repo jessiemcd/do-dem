@@ -68,15 +68,13 @@ def make_tis_scripts(obsids, key, where='./scripts/',
     
 
 
-def tis_wrapper(key, all_targets, method='singlegauss'):
+def tis_wrapper(key, all_targets, method='singlegauss', path_to_dodem='./'):
 
     """
     Take in a key and an active region summary directory and run TIS for all orbits within.
     """
 
 
-    #Path to top-level do-dem directory - edit for your system.
-    path_to_dodem = '/Users/jmdunca2/do-dem/'
     from sys import path as sys_path
     sys_path.append(path_to_dodem+'/dodem/')
     
@@ -130,15 +128,13 @@ def tis_wrapper(key, all_targets, method='singlegauss'):
         
     
 
-def one_orbit_tis_wrapper(key, all_targets, index, method='singlegauss', use_set_regionfiles=False):
+def one_orbit_tis_wrapper(key, all_targets, index, method='singlegauss', use_set_regionfiles=False,
+                         path_to_dodem = './'):
 
     """
     Same as the above, but just one orbit rather than a loop (to run multiple orbits in ||).
     
     """
-
-    #Path to top-level do-dem directory - edit for your system.
-    path_to_dodem = '/Users/jmdunca2/do-dem/'
     from sys import path as sys_path
     sys_path.append(path_to_dodem+'/dodem/')
     
@@ -184,7 +180,7 @@ def one_orbit_tis_wrapper(key, all_targets, index, method='singlegauss', use_set
         time0, time1 = [nuutil.convert_nustar_time(hdr['TSTART']), nuutil.convert_nustar_time(hdr['TSTOP'])]
         timerange = [time0, time1]
         print(timerange[0].strftime('%H-%M-%S'), timerange[1].strftime('%H-%M-%S'))
-        res = find_time_intervals_plus(id, timerange, working_dir, erange=erange, 
+        res = find_time_intervals_plus(id, timerange, working_dir, erange=erange, path_to_dodem=path_to_dodem,
                                lctype=lctype, fast_min_factor=fast_min_factor, countmin=countmin,
                               minimum_seconds=minimum_seconds, shush=False, force_both_fpm_always=True,
                                       nuradius=nuradius, energy_percents=True, guess=guess, onegauss=True)   
@@ -254,7 +250,7 @@ def one_orbit_tis_wrapper(key, all_targets, index, method='singlegauss', use_set
 
             res = find_time_intervals_plus(id, timerange, working_dir_reg, erange=erange, 
                                lctype=lctype, fast_min_factor=fmf, countmin=countmin,
-                              minimum_seconds=minimum_seconds, shush=True,
+                              minimum_seconds=minimum_seconds, shush=True,path_to_dodem=path_to_dodem,
                                 twogauss=False, nuradius=nuradius, energy_percents=True,
                                           force_both_fpm_always=True, 
                                           regionfile=regionfile)
@@ -399,7 +395,7 @@ def two_source_tis(timerange, in_dir, working_base, nuradius, sep_axis,
 
         res = find_time_intervals_plus(in_dir, timerange, working_dir, erange=erange, 
                            lctype=lctype, fast_min_factor=fmf, countmin=countmin,
-                          minimum_seconds=minimum_seconds, shush=True,
+                          minimum_seconds=minimum_seconds, shush=True, path_to_dodem=path_to_dodem,
                             twogauss=True, direction=dir, guess=guess, guess2=guess2, 
                                   nuradius=nuradius, energy_percents=True,
                                       force_both_fpm_always=force_both_fpm_always, 
@@ -408,7 +404,7 @@ def two_source_tis(timerange, in_dir, working_base, nuradius, sep_axis,
 
 def find_time_intervals_plus(datapath, timerange, working_dir, countmin=10, erange=[6.,10], lctype='corr54',
                             centroid_region=True, fast_min_factor=1, minimum_seconds=[],
-                            force_both_fpm_always=False, shush=False,
+                            force_both_fpm_always=False, shush=False, path_to_dodem='./',
                             twogauss=False, onegauss=False, direction='', guess=[], guess2=[], nuradius=150,
                             energy_percents=False,
                             regionfile=''):    
@@ -557,7 +553,7 @@ def find_time_intervals_plus(datapath, timerange, working_dir, countmin=10, eran
                                                 centroid_region=centroid_region, lctype=lctype, countmin=countmin, 
                                                 force_both_fpm=True, shush=shush,
                                                 twogauss=twogauss, onegauss=onegauss, direction=direction, guess=guess, guess2=guess2,
-                                                   nuradius=nuradius, energy_percents=energy_percents,
+                                                   nuradius=nuradius, energy_percents=energy_percents, path_to_dodem=path_to_dodem,
                                                regionfile=regionfile)
                 
                 stop_yet=True
@@ -597,7 +593,7 @@ def find_time_intervals_plus(datapath, timerange, working_dir, countmin=10, eran
                                                         centroid_region=centroid_region,lctype=lctype, countmin=countmin, 
                                                         force_both_fpm=True, shush=shush,
                                                         twogauss=twogauss, onegauss=onegauss, direction=direction, guess=guess, guess2=guess2,
-                                                        nuradius=nuradius, energy_percents=energy_percents,
+                                                        nuradius=nuradius, energy_percents=energy_percents,path_to_dodem=path_to_dodem,
                                                        regionfile=regionfile)                       
                         stop_yet=True
                         continue
@@ -614,13 +610,13 @@ def find_time_intervals_plus(datapath, timerange, working_dir, countmin=10, eran
                                     centroid_region=centroid_region,lctype=lctype, countmin=countmin, 
                                         force_both_fpm=True, shush=shush,
                                         twogauss=twogauss, onegauss=onegauss, direction=direction, guess=guess, guess2=guess2,
-                                       nuradius=nuradius, energy_percents=energy_percents,
+                                       nuradius=nuradius, energy_percents=energy_percents, path_to_dodem=path_to_dodem,
                                        regionfile=regionfile)
         else:
             check = check_interval_slow(proposed_interval, erange, datapath, obsid, working_dir, 
                                         centroid_region=centroid_region,lctype=lctype, countmin=countmin, shush=shush,
                                         twogauss=twogauss, onegauss=onegauss, direction=direction, guess=guess, guess2=guess2,
-                                       nuradius=nuradius, energy_percents=energy_percents,
+                                       nuradius=nuradius, energy_percents=energy_percents, path_to_dodem=path_to_dodem,
                                        regionfile=regionfile)
 
         print('')
@@ -742,7 +738,7 @@ def find_time_intervals_plus(datapath, timerange, working_dir, countmin=10, eran
 def check_interval_slow(time_int, erange, datapath, obsid, nustar_path, centroid_region=True,
                        lctype='corr14', countmin=10, force_both_fpm=False, shush=False,
                         twogauss=False, onegauss=False, direction='', guess=[], guess2=[], nuradius=150,
-                       energy_percents=False, regionfile=''):
+                       energy_percents=False, regionfile='', path_to_dodem='./'):
     
     if lctype=='grade0':
         pile_up_corr=False
@@ -783,7 +779,7 @@ def check_interval_slow(time_int, erange, datapath, obsid, nustar_path, centroid
 
     res = nu.combine_fpm(time_int, [erange], nustar_path, make_nustar=True,
                          pile_up_corr=pile_up_corr, adjacent_grades=adjacent_grades,
-                          gtifile=gtifile, datapath=datapath, regfile=regfile, 
+                          gtifile=gtifile, datapath=datapath, regfile=regfile, path_to_dodem=path_to_dodem,
                             edit_regfile=edit_regfile, actual_total_counts=True,
                             centroid_region=centroid_region, nuradius=nuradius,
                              clobber=False, countmin=countmin,

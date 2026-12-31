@@ -1,5 +1,5 @@
 #Path to top-level do-dem directory - edit for your system.
-path_to_dodem = '/Users/jmdunca2/do-dem/'
+path_to_dodem = '/Users/jmdunca2/dems/'
 from sys import path as sys_path
 sys_path.append(path_to_dodem+'/dodem/')
 
@@ -17,7 +17,7 @@ import os
 import response as rres
 
 #Path to top-level do-dem directory - edit for your system.
-path_to_spec = '/Users/jmdunca2/do-dem/spectroscopy/'
+path_to_spec = path_to_dodem+'/Faint Hot Components Core Process/spectroscopy/'
 from sys import path as sys_path
 sys_path.append(path_to_spec+'/pyxspec_extension/')
 
@@ -26,14 +26,15 @@ from pyxspec_extension.interface import XSPECInterface
 from pyxspec_extension.plotter import ModelPlotter
 from pyxspec_extension.config import DEFAULT_PARAMETER_FILE, DEFAULT_PILEUP_PARAMETER_FILE
 
-abundance_file = '/Users/jmdunca2/do-dem/reference_files/feld92a_coronal0.txt'
+abundance_file = path_to_dodem+'/reference_files/feld92a_coronal0.txt'
 
 
 def path_obsid(thepath):
 
-    files = thepath.glob('*A06_0_4_p_sr.pha')
+    files = thepath.glob('*A06_*.pha')
     fff = [f for f in files]
-    obsid = str(fff[0])[-27:-16]
+    #obsid = str(fff[0])[-27:-16]
+    obsid = str(fff[0]).split('/')[-1][2:13]
 
     return obsid
 
@@ -89,7 +90,24 @@ def check_enough_10bins(hdul):
 def do_xspectral_fit(pha_path, expression='const*vapec',
                            model_name = 'isothermal_with_pileup',
                            fit_slope=True, slopes = {},
-                           plot=False, dopileup=True):
+                           plot=False, dopileup=True,
+                            gradeexp='0_4',
+                            fpms=['A', 'B'],
+                            background={}):
+
+    """
+    If desired, can fit a background isothermal model and use as a fixed componenent. If so, provide a background
+    dictionary of the form:
+    background = {'background_model_name': 'background',
+                    'background_path': (path to background spectral files dictionary),
+                    'background_pileup': False,
+                    'slopes': {},
+                    'bkg_fit_slopes': False,
+                    'plotbkg': True
+                    }
+    """
+
+    import glob
 
     out_path = pha_path / 'xspec_out/'
 
@@ -97,9 +115,7 @@ def do_xspectral_fit(pha_path, expression='const*vapec',
     current_path = os.getcwd()
     print(current_path)
 
-    #Go to the data directory.
-    os.chdir(pha_path)
-    print(os.getcwd())
+    print(pha_path)
 
     obsid = path_obsid(pha_path)
 
@@ -111,40 +127,187 @@ def do_xspectral_fit(pha_path, expression='const*vapec',
     
     xspec.Xset.abund = f'file {abundance_file}'
     interface = XSPECInterface()
-    
-    fpmA_pha = 'nu'+obsid+'A06_0_4_p_sr_grp.pha'
-    fpmA_pileup = 'nu'+obsid+'A06_21_24_p_sr_grp.pha'
-    fpmB_pha = 'nu'+obsid+'B06_0_4_p_sr_grp.pha'
-    fpmB_pileup = 'nu'+obsid+'B06_21_24_p_sr_grp.pha'
 
-    #Check if there is enough of a pile-up component to use in both FPM.
-    hdul = nuutil.read_pha(fpmA_pileup, return_dat_hdr=False)
-    FPMAcheck = check_enough_10bins(hdul)
-    hdul = nuutil.read_pha(fpmB_pileup, return_dat_hdr=False)
-    FPMBcheck = check_enough_10bins(hdul)
+
+    if background:
+        #Go to the data directory.
+        os.chdir(background['background_path'])
+        print(os.getcwd())
+
+        background_model_name = background['background_model_name']
+
+        pha_files=[]
+        for fpm in fpms:
+            pha_files.append(glob.glob('nu'+obsid+fpm+'06_*'+gradeexp+'*_grp.pha')[0])
+
+        bkgpileup=background['background_pileup']
+        bkgslopes=background['slopes']
+
+        if bkgpileup:
+            #Sorry, currently you need both pileup files even if you are using only one fpm because I am too lazy right now to fix it.
+            fpmA_pileup = 'nu'+obsid+'A06_21_24_p_sr_grp.pha'
+            fpmB_pileup = 'nu'+obsid+'B06_21_24_p_sr_grp.pha'
+            pileup_pha_files=[fpmA_pileup, fpmB_pileup]
+
+            #Check if there is enough of a pile-up component to use in both FPM.
+            hdul = nuutil.read_pha(fpmA_pileup, return_dat_hdr=False)
+            FPMAcheck = check_enough_10bins(hdul)
+            hdul = nuutil.read_pha(fpmB_pileup, return_dat_hdr=False)
+            FPMBcheck = check_enough_10bins(hdul)
+            
+            if not np.all([FPMAcheck[0], FPMBcheck[0]]):
+                print("INSUFFICIENT PILE-UP COUNTS TO DO PILE UP FITTING - NOT INCLUDING THOSE MODELS!")
+                print("FPMA groups: ", FPMAcheck[1], '; FPMB groups: ', FPMBcheck[1])
+                background_model_name = model_name+'_nm_re_the_pileup'
+                bkgpileup=False
+            
+        
+        if bkgpileup:
+            for i in range(0, len(fpms)):
+                interface.add_instrument(
+                    name = 'FPM '+fpms[i],
+                    signal_file = pha_files[i],
+                    pileup_file = pileup_pha_files[i])
+                
+        else:
+            for i in range(0, len(fpms)):
+                interface.add_instrument(
+                    name = 'FPM '+fpms[i],
+                    signal_file = pha_files[i])  
+
+            interface.read_data(background['background_path'])
+            
+        #xspec.AllData.ignore('**-2.5 10.0-**') # Specify which energy channels to ignore.
+        xspec.AllData.ignore('bad') 
+        xspec.AllData.ignore('**-2.5 15.0-**') 
     
-    if not np.all([FPMAcheck[0], FPMBcheck[0]]):
-        print("INSUFFICIENT PILE-UP COUNTS TO DO PILE UP FITTING - NOT INCLUDING THOSE MODELS!")
-        print("FPMA groups: ", FPMAcheck[1], '; FPMB groups: ', FPMBcheck[1])
-        model_name = model_name+'_nm_re_the_pileup'
-        dopileup=False
+        if bkgpileup:
+            pileup_models = interface.set_pileup_model('expmodgauss')
+            p_lim_file = DEFAULT_PILEUP_PARAMETER_FILE
+        else:
+            p_lim_file = DEFAULT_PARAMETER_FILE
+            
+        model = interface.add_component(
+            model_name = background_model_name,
+            expression = 'const*vapec',
+            parameter_limits_file = p_lim_file,
+            freeze_previous=True,
+            out_dir = out_path)
+    
+        print(model.vapec)
+        
+        #Default is 30 MK; if you want to change it change it here.
+        upper_lim_mk=30
+    
+        ulkt=upper_lim_mk/11.6
+        normlo = 1e41*3.5557e-42
+        normhi = 1e49*3.5557e-42
+        par1 = model.vapec.kT
+        par2 = model.vapec.norm
+        par1.values = par1.values[0:4]+[ulkt, ulkt]
+        par2.values = par2.values[0:2]+[normlo, normlo, normhi, normhi]
+
+
+        if bkgpileup:
+            # Modify the pileup norm to accurately represent the grade 0-4 pileup (1.25x).
+            for instrument, pileup_model in zip(interface.instruments, pileup_models):
+                    pileup_component = pileup_model.componentNames[0]
+                    signal_model = interface.instruments[instrument].get_signal_model(
+                        background_model_name)
+                    pileup_model_name = interface.instruments[instrument].pileup_model_name
+                    signal_model.__dict__[pileup_component].norm.link = '1.25 * ' \
+                        f'{pileup_model_name}:p4'
+                    signal_model.__dict__[pileup_component].norm.link = '1.25 * ' \
+                        f'{pileup_model_name}:p4'
+
+
+        if not bkgslopes:
+            bkgslopes = {
+                'FPM A': (1, 0.01, 0.94, 0.94, 1.0, 1.0), # Follows XSPEC's convention: (initial, delta, hard min, soft min, soft max, hard max)
+                'FPM B': (1, 0.01, 0.94, 0.94, 1.0, 1.0)
+            }
+        
+        offsets = {'A': 0, 'B': 0}
+        interface.set_gain(
+            slopes = bkgslopes, offsets = offsets,
+            fit_slope = background['bkg_fit_slopes'], fit_offset = False)
+        
+        interface.fit(
+            num_iterations = 1000,
+            critical_delta = 0.01,
+            fit_statistic = 'cstat',
+            fit_error = True # XSPEC will determine the error on all unfrozen parameters
+        )
+        
+        interface.archive_previous()
+        interface.clear_data()
+        interface.archive.save(out_path / f'{background_model_name}_archive.pkl')
+        archive = interface.archive
+    
+        if background['plotbkg']:
+            fig, axs = plt.subplots(
+                2, 1, figsize=(5,7),
+                sharex=True, layout='constrained',
+                gridspec_kw={'height_ratios': [3, 1], 'hspace': 0})
+            
+            plotter = ModelPlotter(archive)
+            ax0, ax1 = plotter.make_xspec_plot(background_model_name, axs=axs)
+            ax1.axhline(0, color='gray', ls=':')
+            ax0.legend()
+            ax1.legend()
+            plt.savefig(out_path / f'{background_model_name}.png')
+
+
+
+
+
+    #Go to the data directory.
+    os.chdir(pha_path)
+    print(os.getcwd())
+
+    pha_files=[]
+    for fpm in fpms:
+        pha_files.append(glob.glob('nu'+obsid+fpm+'06_*'+gradeexp+'*_grp.pha')[0])
+            
+        
+
+    if dopileup:
+        #Sorry, currently you need both pileup files even if you are using only one fpm because I am too lazy right now to fix it.
+        fpmA_pileup = 'nu'+obsid+'A06_21_24_p_sr_grp.pha'
+        fpmB_pileup = 'nu'+obsid+'B06_21_24_p_sr_grp.pha'
+        pileup_pha_files=[fpmA_pileup, fpmB_pileup]
+        
+        #Check if there is enough of a pile-up component to use in both FPM.
+        hdul = nuutil.read_pha(fpmA_pileup, return_dat_hdr=False)
+        FPMAcheck = check_enough_10bins(hdul)
+        hdul = nuutil.read_pha(fpmB_pileup, return_dat_hdr=False)
+        FPMBcheck = check_enough_10bins(hdul)
+        
+        if not np.all([FPMAcheck[0], FPMBcheck[0]]):
+            print("INSUFFICIENT PILE-UP COUNTS TO DO PILE UP FITTING - NOT INCLUDING THOSE MODELS!")
+            print("FPMA groups: ", FPMAcheck[1], '; FPMB groups: ', FPMBcheck[1])
+            model_name = model_name+'_nm_re_the_pileup'
+            dopileup=False
     
     if dopileup:
-        interface.add_instrument(
-            name = 'FPM A',
-            signal_file = fpmA_pha,
-            pileup_file = fpmA_pileup)
-        interface.add_instrument(
-            name = 'FPM B',
-            signal_file = fpmB_pha,
-            pileup_file = fpmB_pileup)
+        for i in range(0, len(fpms)):
+            interface.add_instrument(
+                name = 'FPM '+fpms[i],
+                signal_file = pha_files[i],
+                pileup_file = pileup_pha_files[i])
+            
     else:
-        interface.add_instrument(
-            name = 'FPM A',
-            signal_file = fpmA_pha)
-        interface.add_instrument(
-            name = 'FPM B',
-            signal_file = fpmB_pha)        
+        for i in range(0, len(fpms)):
+            interface.add_instrument(
+                name = 'FPM '+fpms[i],
+                signal_file = pha_files[i])
+            
+        # interface.add_instrument(
+        #     name = 'FPM A',
+        #     signal_file = fpmA_pha)
+        # interface.add_instrument(
+        #     name = 'FPM B',
+        #     signal_file = fpmB_pha)        
     
     interface.read_data(pha_path)
     #xspec.AllData.ignore('**-2.5 10.0-**') # Specify which energy channels to ignore.
@@ -156,12 +319,20 @@ def do_xspectral_fit(pha_path, expression='const*vapec',
         p_lim_file = DEFAULT_PILEUP_PARAMETER_FILE
     else:
         p_lim_file = DEFAULT_PARAMETER_FILE
-        
-    model = interface.add_component(
-        model_name = model_name,
-        expression = expression,
-        parameter_limits_file = p_lim_file,
-        out_dir = out_path)
+
+    if background:
+        model = interface.add_component(
+            model_name = model_name,
+            expression = expression,
+            parameter_limits_file = p_lim_file,
+            freeze_previous=True,
+            out_dir = out_path)
+    else:
+        model = interface.add_component(
+            model_name = model_name,
+            expression = expression,
+            parameter_limits_file = p_lim_file,
+            out_dir = out_path)
 
     print(model.vapec)
 
@@ -187,21 +358,57 @@ def do_xspectral_fit(pha_path, expression='const*vapec',
     normlo = 1e41*3.5557e-42
     normhi = 1e49*3.5557e-42
 
-    if expression=='const*vapec' or expression=='const*(vapec+vapec)':
-        par1 = model.vapec.kT
-        par2 = model.vapec.norm
-        par1.values = par1.values[0:4]+[ulkt, ulkt]
-        par2.values = par2.values[0:2]+[normlo, normlo, normhi, normhi]
+    # print('')
+    # print('=============================================')
+    # print(dir(model))
+    # print('=============================================')
+    # print('')
+
+    """
+    Parameter names change with different model combinations. Pile-up also changes the parameter names, 
+    but it's not completely implemented here yet.
     
-    if expression=='const*(vapec+vapec)':
-        if dopileup:
+    isothermal - vapec
+    isothermal + background - vapec, vapec_4
+    two thermal - vapec, vapec_3
+    two thermal + background - vapec, vapec_4, vapec_5
+    """
+
+    if background:
+        if expression=='const*vapec' or expression=='const*(vapec+vapec)':
             par1 = model.vapec_4.kT
             par2 = model.vapec_4.norm
-        else:
-            par1 = model.vapec_3.kT
-            par2 = model.vapec_3.norm
-        par1.values = par1.values[0:4]+[ulkt, ulkt]
-        par2.values = par2.values[0:2]+[normlo, normlo, normhi, normhi]
+            par1.values = par1.values[0:4]+[ulkt, ulkt]
+            par2.values = par2.values[0:2]+[normlo, normlo, normhi, normhi]
+        if expression=='const*(vapec+vapec)':
+            if dopileup:
+                print('NOT CURRENTLY SET UP FOR DOUBLE THERMAL FIT WITH BACKGROUND AND PILE UP')
+                print('NEED TO CHECK WHAT THE VAPEC PARAM NUMBERS WOULD BE')
+                return
+                #par1 = model.vapec_4.kT
+                #par2 = model.vapec_4.norm
+            else:
+                par1 = model.vapec_5.kT
+                par2 = model.vapec_5.norm
+            par1.values = par1.values[0:4]+[ulkt, ulkt]
+            par2.values = par2.values[0:2]+[normlo, normlo, normhi, normhi]
+            
+    else:
+        if expression=='const*vapec' or expression=='const*(vapec+vapec)':
+            par1 = model.vapec.kT
+            par2 = model.vapec.norm
+            par1.values = par1.values[0:4]+[ulkt, ulkt]
+            par2.values = par2.values[0:2]+[normlo, normlo, normhi, normhi]
+        
+        if expression=='const*(vapec+vapec)':
+            if dopileup:
+                par1 = model.vapec_4.kT
+                par2 = model.vapec_4.norm
+            else:
+                par1 = model.vapec_3.kT
+                par2 = model.vapec_3.norm
+            par1.values = par1.values[0:4]+[ulkt, ulkt]
+            par2.values = par2.values[0:2]+[normlo, normlo, normhi, normhi]
 
     
 
@@ -247,7 +454,10 @@ def do_xspectral_fit(pha_path, expression='const*vapec',
             gridspec_kw={'height_ratios': [3, 1], 'hspace': 0})
         
         plotter = ModelPlotter(archive)
-        ax0, ax1 = plotter.make_xspec_plot(model_name, axs=axs)
+        if background:
+            ax0, ax1 = plotter.make_xspec_plot(model_name, backgroundmodel=background_model_name, axs=axs)
+        else:
+            ax0, ax1 = plotter.make_xspec_plot(model_name, axs=axs)
         ax1.axhline(0, color='gray', ls=':')
         ax0.legend()
         ax1.legend()

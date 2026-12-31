@@ -144,6 +144,7 @@ def add_harp_params(all_targets, shush=True):
             harpdict = {'harptimes': t_rec,
                           'usflux_los': usflux, #Total unsigned flux in Maxwells
                           'usflux_rad': usflux/np.cos(np.deg2rad(lon_fwt)), 
+                          'err_usflux': np.array(keys.ERRVF),
                           'meanalp': np.array(keys.MEANALP), #Mean twist parameter, alpha, in 1/Mm
                           'meanjzh': np.array(keys.MEANJZH), #Mean current helicity in G^2/m
                           'totjz': np.array(keys.TOTUSJZ), #Total unsigned vertical current, in Amperes
@@ -412,7 +413,7 @@ def interval_intersect(int1, int2):
     #If int_1 starts before int2 and stops after the begining of int2
     b4 = int1[0] < int2[0]
     ea = int1[1] > int2[0]
-    es = np.where(np.logical_and(b4, ea))
+    es = np.where(np.atleast_1d(np.logical_and(b4, ea)))
 
     if es[0].size > 0:
         intersection=True
@@ -420,7 +421,7 @@ def interval_intersect(int1, int2):
     #If int1 starts during int2
     b4 = int1[0] > int2[0]
     ea = int1[0] < int2[1]
-    es = np.where(np.logical_and(b4, ea))
+    es = np.where(np.atleast_1d(np.logical_and(b4, ea)))
 
     if es[0].size > 0:
         intersection=True

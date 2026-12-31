@@ -278,7 +278,7 @@ def load_lightcurves(instrument, wavelengths=wavelengths, erange=[2.,10.], fexvi
         if 94 in wavelengths and 171 in wavelengths and 211 in wavelengths:
             print('Adding Fe-XVIII')
         else:
-            print("You need to be including AIA 94, 171, and 211 \AA to make FeXVIII lightcurves.")
+            print("You need to be including AIA 94, 171, and 211 \\AA to make FeXVIII lightcurves.")
             print("Ignoring FeXVIII=True")
             fexviii=False
 
@@ -311,7 +311,7 @@ def load_lightcurves(instrument, wavelengths=wavelengths, erange=[2.,10.], fexvi
         all_dict['times_AIA94'][-1] < all_dict['times_AIA171'][-2]
         
         if abs(l94-l171) == 1:
-            print('Adjusting 171 length as it is one off from 94 \AA ', l94, l171)
+            print('Adjusting 171 length as it is one off from 94 \\AA ', l94, l171)
             if all_dict['times_AIA94'][-1] > all_dict['times_AIA171'][-2]:
                 new171 = all_dict['data_total_AIA171'][0:-1]
                 
@@ -322,7 +322,7 @@ def load_lightcurves(instrument, wavelengths=wavelengths, erange=[2.,10.], fexvi
             
         l211 = len(all_dict['data_total_AIA211'])
         if abs(l94-l211) == 1:
-            print('Adjusting 211 length as it is one off from 94 \AA ', l94, l211)
+            print('Adjusting 211 length as it is one off from 94 \\AA ', l94, l211)
             if all_dict['times_AIA94'][-1] > all_dict['times_AIA211'][-2]:
                 new211 = all_dict['data_total_AIA211'][0:-1]
                 
@@ -950,8 +950,8 @@ def get_goes(time_range, satellite=14, peek=False):
         goes_interval = goes_.truncate(time_range[0],  time_range[1])   
         
         data = {'GOES flux label': "Flux (Wm$^{-2}$$s^{-1}$)",
-                'XRSA label': " 0.5-4 $\AA$",
-                'XRSB label': " 1-8 $\AA$",
+                'XRSA label': " 0.5-4 $\\AA$",
+                'XRSB label': " 1-8 $\\AA$",
                 'GOES Times': goes_interval.time,
                 'XRSA counts': goes_interval.quantity("xrsa"),
                 'XRSB counts': goes_interval.quantity("xrsb")
@@ -989,8 +989,8 @@ def get_goes(time_range, satellite=14, peek=False):
 
         
         data = {'GOES flux label': "Flux (Wm$^{-2}$$s^{-1}$)",
-                'XRSA label': " 0.5-4 $\AA$",
-                'XRSB label': " 1-8 $\AA$",
+                'XRSA label': " 0.5-4 $\\AA$",
+                'XRSB label': " 1-8 $\\AA$",
                 'GOES Times': times,
                 'XRSA counts': xrsa,
                 'XRSB counts': xrsb

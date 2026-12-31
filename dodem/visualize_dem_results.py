@@ -94,10 +94,10 @@ def plot_DEM(data, title='', plotMK=False, fill_color='lightcoral', show=False,
         
     if 'xdem_error' in data:
         ax.errorbar(data['ts'],dem,xerr=data['xdem_error'],fmt='^r',
-        label='AXN $\chi^2 =$ {:0.2f}'.format(chi_sq),edgecolors='black')
+        label='AXN $\\chi^2 =$ {:0.2f}'.format(chi_sq),edgecolors='black')
     else:    
         ax.scatter(data['ts'],dem,marker='^', s=90,
-        label='AXN $\chi^2 =$ {:0.2f}'.format(chi_sq), color='red', edgecolors='black')
+        label='AXN $\\chi^2 =$ {:0.2f}'.format(chi_sq), color='red', edgecolors='black')
     
     ax.grid(True,which='both',lw=0.5,color='gainsboro')
     if logplot:
@@ -116,9 +116,9 @@ def plot_DEM(data, title='', plotMK=False, fill_color='lightcoral', show=False,
     if plotMK == True:
         ax.set_xlabel('T [MK]', fontsize=20)
     else:
-        ax.set_xlabel('$\mathrm{\log_{10}T\;[K]}$', fontsize=20)
+        ax.set_xlabel('$\\mathrm{\\log_{10}T\\;[K]}$', fontsize=20)
         
-    ax.set_ylabel('$Emission\;Measure\;[cm^{-5}]$', fontsize=20)
+    ax.set_ylabel('$Emission\\;Measure\\;[cm^{-5}]$', fontsize=20)
     #ax.set_yticks(fontsize=15)
     #ax.set_xticks(fontsize=15)
     
@@ -137,7 +137,7 @@ def plot_DEM(data, title='', plotMK=False, fill_color='lightcoral', show=False,
 
     ax.errorbar(np.arange(0,nf,1),residuals, yerr=eresiduals, fmt='^r',
                      #label='$\chi^2 =$ {:0.2f}'.format(chi_sq)+', '+data['edn_string'])
-                     label='$\chi^2 =$ {:0.2f}'.format(chi_sq)) 
+                     label='$\\chi^2 =$ {:0.2f}'.format(chi_sq)) 
     
     #Line at y=1 (ideal)
     ax.plot([-1,nf+1],[1,1],'--',color='grey')
@@ -149,7 +149,7 @@ def plot_DEM(data, title='', plotMK=False, fill_color='lightcoral', show=False,
     ax.set_xticks(np.arange(nf),data['chanax'],rotation=90, fontsize=15)
     ax.set_yticks([0.5,1,2], ['0.5','1','2'], fontsize=15)
     ax.set_xlabel('Channel', fontsize=20)
-    ax.set_ylabel('DN$_\mathrm{(DEM\ predicted)}$/DN$_\mathrm{(measured)}$', fontsize=20)
+    ax.set_ylabel('DN$_\\mathrm{(DEM\\ predicted)}$/DN$_\\mathrm{(measured)}$', fontsize=20)
     ax.yaxis.set_minor_formatter(NullFormatter())
     ax.legend(fontsize = 15)
     
@@ -311,13 +311,13 @@ def compare_DEMs(data1, data2, timestring1, timestring2, title1='', title2='', p
         #Plot DEMs (result: plot markers. uncertainty range: shaded region)
         ax.fill_between(data1['ts'], dem1-edem1[0,:], dem1+edem1[1,:], color=fill1, alpha=0.5)
         ax.scatter(data1['ts'],dem1,marker='^', s=90,
-                    label='1: '+title1+' $\chi^2 =$ {:0.2f}'.format(chi_sq1), color=fill1, edgecolors='black')
+                    label='1: '+title1+' $\\chi^2 =$ {:0.2f}'.format(chi_sq1), color=fill1, edgecolors='black')
                     #+'-'+str(1)
 
         #color=fill2,alpha=0.5,    
         ax.fill_between(data1['ts'], dem2-edem2[0,:], dem2+edem2[1,:], alpha=0.5, color=fill2, hatch='/')
         ax.scatter(data1['ts'],dem2,marker='^', s=90,
-                    label='2: '+title2+' $\chi^2 =$ {:0.2f}'.format(chi_sq2), color=fill2, edgecolors='black')
+                    label='2: '+title2+' $\\chi^2 =$ {:0.2f}'.format(chi_sq2), color=fill2, edgecolors='black')
 
         ax.grid(True,which='both',lw=0.5,color='gainsboro')
         if logplot:
@@ -340,8 +340,8 @@ def compare_DEMs(data1, data2, timestring1, timestring2, title1='', title2='', p
         if plotMK == True:
             ax.set_xlabel('T [MK]', fontsize=20)
         else:
-            ax.set_xlabel('$\mathrm{\log_{10}T\;[K]}$', fontsize=20)
-        ax.set_ylabel('$Emission\;Measure\;[cm^{-5}]$', fontsize=20)
+            ax.set_xlabel('$\\mathrm{\\log_{10}T\\;[K]}$', fontsize=20)
+        ax.set_ylabel('$Emission\\;Measure\\;[cm^{-5}]$', fontsize=20)
         plt.yticks(fontsize=16)
         plt.xticks(fontsize=16)
 
@@ -363,10 +363,10 @@ def compare_DEMs(data1, data2, timestring1, timestring2, title1='', title2='', p
         indices2 = [i+0.05 for i in indices2]
         
         ax.errorbar(indices1,residuals1, yerr=data1['edn'], fmt='^', color=fill1,
-                     label='1: $\chi^2 =$ {:0.2f}'.format(chi_sq1) )#+' '+edn_string1)
+                     label='1: $\\chi^2 =$ {:0.2f}'.format(chi_sq1) )#+' '+edn_string1)
         
         ax.errorbar(indices2,residuals2, yerr=data2['edn'], fmt='^', color=fill2,
-                     label='2: $\chi^2 =$ {:0.2f}'.format(chi_sq2) )#+' '+edn_string2)
+                     label='2: $\\chi^2 =$ {:0.2f}'.format(chi_sq2) )#+' '+edn_string2)
         
         #Line at y=1 (ideal)
         ax.plot([-1,nf+1],[1,1],'--',color='grey')
@@ -379,7 +379,7 @@ def compare_DEMs(data1, data2, timestring1, timestring2, title1='', title2='', p
         ax.tick_params(axis='x', length=20)
         ax.set_yticks([0.5,1,2], ['0.5','1','2'], fontsize=25)
         #ax.set_xlabel('Channel', fontsize=30)
-        ax.set_ylabel('DN$_\mathrm{(DEM\ predicted)}$/DN$_\mathrm{(measured)}$', fontsize=30)
+        ax.set_ylabel('DN$_\\mathrm{(DEM\\ predicted)}$/DN$_\\mathrm{(measured)}$', fontsize=30)
         ax.yaxis.set_minor_formatter(NullFormatter())
         ax.legend(fontsize = 20)
 
@@ -552,18 +552,18 @@ def compare_DEMs_4panel(data1, data2, timestring1, timestring2, title1='', title
         #Plot DEMs (result: plot markers. uncertainty range: shaded region)
         ax.fill_between(data1['ts'], dem1-edem1[0,:], dem1+edem1[1,:], color=fill1, alpha=0.5)
         ax.scatter(data1['ts'],dem1,marker='^',
-                    label='1: '+title1+' ($\chi^2 =$ {:0.2f})'.format(chi_sq1), color=fill1, edgecolors= "black")
+                    label='1: '+title1+' ($\\chi^2 =$ {:0.2f})'.format(chi_sq1), color=fill1, edgecolors= "black")
         ax2.fill_between(data1['ts'], dem1-edem1[0,:], dem1+edem1[1,:], color=fill1, alpha=0.5)
         ax2.scatter(data1['ts'],dem1,marker='^',
-                    label='1: $\chi^2 =$ {:0.2f}'.format(chi_sq1), color=fill1)
+                    label='1: $\\chi^2 =$ {:0.2f}'.format(chi_sq1), color=fill1)
 
         #color=fill2,alpha=0.5,    
         ax.fill_between(data1['ts'], dem2-edem2[0,:], dem2+edem2[1,:], alpha=0.5, color=fill2)#, hatch='/')
         ax.scatter(data1['ts'],dem2,marker='^',
-                    label='2: '+title2+' ($\chi^2 =$ {:0.2f})'.format(chi_sq2), color=fill2, edgecolors= "black")
+                    label='2: '+title2+' ($\\chi^2 =$ {:0.2f})'.format(chi_sq2), color=fill2, edgecolors= "black")
         ax3.fill_between(data1['ts'], dem2-edem2[0,:], dem2+edem2[1,:], alpha=0.5, color=fill2)#, hatch='/')
         ax3.scatter(data1['ts'],dem2,marker='^',
-                    label='2: $\chi^2 =$ {:0.2f}'.format(chi_sq2), color=fill2)
+                    label='2: $\\chi^2 =$ {:0.2f}'.format(chi_sq2), color=fill2)
         
         
         if peak_inset:
@@ -576,10 +576,10 @@ def compare_DEMs_4panel(data1, data2, timestring1, timestring2, title1='', title
             axins.fill_between(data1['ts'], dem1-edem1[0,:], dem1+edem1[1,:], color=fill1, alpha=0.5)
             axins.fill_between(data1['ts'], dem2-edem2[0,:], dem2+edem2[1,:], alpha=0.5, color=fill2)#, hatch='/')
             axins.scatter(data1['ts'],dem1,marker='^',
-                    label='1: '+title1+' ($\chi^2 =$ {:0.2f})'.format(chi_sq1), color=fill1, edgecolors= "black")
+                    label='1: '+title1+' ($\\chi^2 =$ {:0.2f})'.format(chi_sq1), color=fill1, edgecolors= "black")
             #axins.fill_between(data1['ts'], dem2-edem2[0,:], dem2+edem2[1,:], alpha=0.5, color=fill2)#, hatch='/')
             axins.scatter(data1['ts'],dem2,marker='^',
-                    label='2: '+title2+' ($\chi^2 =$ {:0.2f})'.format(chi_sq2), color=fill2, edgecolors= "black")
+                    label='2: '+title2+' ($\\chi^2 =$ {:0.2f})'.format(chi_sq2), color=fill2, edgecolors= "black")
             axins.set_yscale('log')
             axins.yaxis.set_major_formatter(NullFormatter())
             ax.indicate_inset_zoom(axins, edgecolor="black")
@@ -594,10 +594,10 @@ def compare_DEMs_4panel(data1, data2, timestring1, timestring2, title1='', title
             axins.fill_between(data1['ts'], dem1-edem1[0,:], dem1+edem1[1,:], color=fill1, alpha=0.5)
             axins.fill_between(data1['ts'], dem2-edem2[0,:], dem2+edem2[1,:], alpha=0.5, color=fill2)#, hatch='/')
             axins.scatter(data1['ts'],dem1,marker='^',
-                    label='1: '+title1+' ($\chi^2 =$ {:0.2f})'.format(chi_sq1), color=fill1, edgecolors= "black")
+                    label='1: '+title1+' ($\\chi^2 =$ {:0.2f})'.format(chi_sq1), color=fill1, edgecolors= "black")
             #axins.fill_between(data1['ts'], dem2-edem2[0,:], dem2+edem2[1,:], alpha=0.5, color=fill2)#, hatch='/')
             axins.scatter(data1['ts'],dem2,marker='^',
-                    label='2: '+title2+' ($\chi^2 =$ {:0.2f})'.format(chi_sq2), color=fill2, edgecolors= "black")
+                    label='2: '+title2+' ($\\chi^2 =$ {:0.2f})'.format(chi_sq2), color=fill2, edgecolors= "black")
             axins.set_yscale('log')
             axins.yaxis.set_major_formatter(NullFormatter())
             ax.indicate_inset_zoom(axins, edgecolor="black")            
@@ -643,13 +643,13 @@ def compare_DEMs_4panel(data1, data2, timestring1, timestring2, title1='', title
         if plotMK == True:
             for ax_ in [ax,ax2,ax3]:
                 ax_.set_xlabel('T [MK]', fontsize=20)
-                ax_.set_ylabel('$Emission\;Measure\;[cm^{-5}]$', fontsize=30)
+                ax_.set_ylabel('$Emission\\;Measure\\;[cm^{-5}]$', fontsize=30)
                 ax_.tick_params(axis='y', labelsize=25) #set_yticks(fontsize=25)
                 ax_.tick_params(axis='x', labelsize=25)
         else:
             for ax_ in [ax,ax2,ax3]:
-                ax_.set_xlabel('$\mathrm{\log_{10}T\;[K]}$', fontsize=30)
-                ax_.set_ylabel('$Emission\;Measure\;[cm^{-5}]$', fontsize=30)
+                ax_.set_xlabel('$\\mathrm{\\log_{10}T\\;[K]}$', fontsize=30)
+                ax_.set_ylabel('$Emission\\;Measure\\;[cm^{-5}]$', fontsize=30)
                 ax_.tick_params(axis='y', labelsize=25) #set_yticks(fontsize=25)
                 ax_.tick_params(axis='x', labelsize=25)
         
@@ -662,10 +662,10 @@ def compare_DEMs_4panel(data1, data2, timestring1, timestring2, title1='', title
         indices2 = [i+0.05 for i in indices2]
         
         ax1.errorbar(indices1,residuals1, yerr=data1['edn'], fmt='^', color=fill1,
-                     label='1: $\chi^2 =$ {:0.2f}'.format(chi_sq1) )#+' '+edn_string1)
+                     label='1: $\\chi^2 =$ {:0.2f}'.format(chi_sq1) )#+' '+edn_string1)
         
         ax1.errorbar(indices2,residuals2, yerr=data2['edn'], fmt='^', color=fill2,
-                     label='2: $\chi^2 =$ {:0.2f}'.format(chi_sq2) )#+' '+edn_string2)
+                     label='2: $\\chi^2 =$ {:0.2f}'.format(chi_sq2) )#+' '+edn_string2)
         
         #Line at y=1 (ideal)
         ax1.plot([-1,nf+1],[1,1],'--',color='grey')
@@ -678,7 +678,7 @@ def compare_DEMs_4panel(data1, data2, timestring1, timestring2, title1='', title
         ax1.tick_params(axis='x', length=20)
         ax1.set_yticks([0.5,1,2], ['0.5','1','2'], fontsize=25)
         #ax.set_xlabel('Channel', fontsize=30)
-        ax1.set_ylabel('DN$_\mathrm{(DEM\ predicted)}$/DN$_\mathrm{(measured)}$', fontsize=30)
+        ax1.set_ylabel('DN$_\\mathrm{(DEM\\ predicted)}$/DN$_\\mathrm{(measured)}$', fontsize=30)
         ax1.yaxis.set_minor_formatter(NullFormatter())
         ax1.legend(fontsize = 20,markerscale=2)
         
@@ -918,7 +918,7 @@ def hightemp_EM(dem, ts, thresh, extract_vals=False, lowtemp_EM=False):
     #print('Actual Threshold: logT =', nTs[0], 'or', 10**nTs[0], 'K')
     
     
-    res = np.trapz(nDEM, x=nTs)
+    res = np.trapezoid(nDEM, x=nTs)
     
     if extract_vals:
         return res, nTs
