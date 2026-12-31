@@ -13,4 +13,4 @@ with open('/Users/jmdunca2/do-dem/reference_files/all_targets_postghost_postshut
     data = pickle.load(f)
 
 index = 0
-tis.one_orbit_tis_wrapper(key, data, index, method='manual_regions')
+tis.one_orbit_tis_wrapper(key, data, index, method='manual_regions', path_to_dodem=path_to_dodem)
